@@ -1,0 +1,23 @@
+{
+  "name": "stocklens",
+  "version": "1.0.0",
+  "description": "Bank stock audit web app for Indian CA firms: stock verification, drawing power, geotagged photos, bank-format report",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "test": "node --test src/lib/*.test.js",
+    "db:init": "node scripts/init-db.js",
+    "seed": "node scripts/seed.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "jose": "^6.2.18",
+    "next": "^16.4.6",
+    "pg": "^8.23.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "private": true,
+  "type": "module"
+}
