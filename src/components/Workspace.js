@@ -221,10 +221,10 @@ export default function Workspace({ id }) {
                   const by = { good: 0, slow: 0, obsolete: 0, damaged: 0 };
                   for (const r of result.stock) by[r.effectiveCondition] += r.physicalValue;
                   return [
-                    { key: "good", label: "Good", value: by.good, color: "#2b9479" },
-                    { key: "slow", label: "Slow-moving", value: by.slow, color: "#d39a3a", excluded: audit.exclude_slow_moving },
-                    { key: "obsolete", label: "Obsolete", value: by.obsolete, color: "#b8564d", excluded: true },
-                    { key: "damaged", label: "Damaged", value: by.damaged, color: "#8f2d26", excluded: true },
+                    { key: "good", label: "Good", value: by.good, color: "#86bfa2" },
+                    { key: "slow", label: "Slow-moving", value: by.slow, color: "#e6b553", excluded: audit.exclude_slow_moving },
+                    { key: "obsolete", label: "Obsolete", value: by.obsolete, color: "#ec8576", excluded: true },
+                    { key: "damaged", label: "Damaged", value: by.damaged, color: "#b5483c", excluded: true },
                   ];
                 })()} />
               </section>
@@ -236,12 +236,12 @@ export default function Workspace({ id }) {
                 <Spectrum
                   note={`Debts older than ${audit.debtor_age_limit} days and undated debts are excluded from DP`}
                   segments={[
-                    { key: "0-30", label: "0–30 days", color: "#2b9479" },
-                    { key: "31-60", label: "31–60 days", color: "#58b394" },
-                    { key: "61-90", label: "61–90 days", color: "#a7cf8e" },
-                    { key: "91-180", label: "91–180 days", color: "#d39a3a" },
-                    { key: ">180", label: "Over 180 days", color: "#b8564d" },
-                    { key: "Undated", label: "Undated", color: "#9a958a" },
+                    { key: "0-30", label: "0–30 days", color: "#86bfa2" },
+                    { key: "31-60", label: "31–60 days", color: "#a3cdb6" },
+                    { key: "61-90", label: "61–90 days", color: "#cbd9a2" },
+                    { key: "91-180", label: "91–180 days", color: "#e6b553" },
+                    { key: ">180", label: "Over 180 days", color: "#ec8576" },
+                    { key: "Undated", label: "Undated", color: "#6d727a" },
                   ].map((b) => ({
                     ...b, value: s.ageing[b.key] || 0,
                     excluded: b.key === "Undated" || ({ "0-30": 30, "31-60": 60, "61-90": 90, "91-180": 180, ">180": 1e9 }[b.key] > audit.debtor_age_limit),
@@ -269,9 +269,9 @@ export default function Workspace({ id }) {
               <section className="card rise" style={{ "--i": 5, display: "flex", gap: 20, alignItems: "center", cursor: "pointer" }} onClick={() => setTab("checklist")}>
                 <Ring total={ckIds.length} label={`${ckCount("yes") + ckCount("no") + ckCount("na")}`} sub={`of ${ckIds.length}`}
                   parts={[
-                    { key: "yes", value: ckCount("yes"), color: "#2b9479" },
-                    { key: "no", value: ckCount("no"), color: "#b3261e" },
-                    { key: "na", value: ckCount("na"), color: "#b9b4a8" },
+                    { key: "yes", value: ckCount("yes"), color: "#86bfa2" },
+                    { key: "no", value: ckCount("no"), color: "#ec8576" },
+                    { key: "na", value: ckCount("na"), color: "#6d727a" },
                   ]} />
                 <div>
                   <div className="eyebrow">Checklist</div>

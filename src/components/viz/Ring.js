@@ -6,7 +6,7 @@ export default function Ring({ size = 92, stroke = 9, parts, total, label, sub }
   return (
     <div className="ring" style={{ width: size, height: size }}>
       <svg width={size} height={size}>
-        <circle cx={size / 2} cy={size / 2} r={r} stroke="rgba(20,20,18,.07)" strokeWidth={stroke} />
+        <circle cx={size / 2} cy={size / 2} r={r} stroke="rgba(255,255,255,.08)" strokeWidth={stroke} />
         {parts.filter((p) => p.value > 0).map((p) => {
           const len = (p.value / Math.max(total, 1)) * c;
           const el = (

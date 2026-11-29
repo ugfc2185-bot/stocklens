@@ -80,7 +80,7 @@ export default function AuthForm({ mode, invite }) {
         <div className="specimen">
           <div className="row between" style={{ marginBottom: 12 }}>
             <span className="eyebrow" style={{ color: "rgba(233,241,237,.55)" }}>Drawing power · sample audit</span>
-            <span className="mono" style={{ color: "#7fe0c0", fontSize: "0.9rem" }}>₹31,31,617.50</span>
+            <span className="mono" style={{ color: "var(--accent-3)", fontSize: "0.9rem" }}>₹31,31,617.50</span>
           </div>
           <Waterfall s={SAMPLE} audit={SAMPLE_AUDIT} compact />
         </div>
