@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import CrateScene from "./CrateScene";
+import ParticleScene from "./ParticleScene";
 import Waterfall from "../viz/Waterfall";
 import CoverageMeter from "../viz/CoverageMeter";
 import { compactINR } from "@/lib/format";
@@ -13,8 +13,8 @@ const inr = (n) => (Number(n) || 0).toLocaleString("en-IN", { minimumFractionDig
 const CHAPTERS = [
   { id: "hero", in: -1, out: 0.1 },
   { id: "count", in: 0.2, out: 0.4 },
-  { id: "sift", in: 0.5, out: 0.66 },
-  { id: "prove", in: 0.8, out: 2 },
+  { id: "compute", in: 0.5, out: 0.66 },
+  { id: "report", in: 0.8, out: 2 },
 ];
 const fade = (p, c) => {
   const up = c.in < 0 ? 1 : clamp((p - c.in) / 0.06);
@@ -138,7 +138,7 @@ export default function Landing() {
       el.style.filter = o < 0.98 ? `blur(${((1 - o) * 8).toFixed(1)}px)` : "none";
       el.style.pointerEvents = o > 0.5 ? "auto" : "none";
     }
-    if (counterRef.current) counterRef.current.textContent = inr(3131617.5 * clamp((p - 0.8) / 0.12));
+    if (counterRef.current) counterRef.current.textContent = inr(3131617.5 * clamp((p - 0.47) / 0.13));
     if (cueRef.current) cueRef.current.style.opacity = String(1 - clamp(p / 0.04));
   }, []);
 
@@ -146,7 +146,7 @@ export default function Landing() {
 
   return (
     <div className="lp">
-      <CrateScene storyRef={storyRef} onProgress={onProgress} />
+      <ParticleScene storyRef={storyRef} onProgress={onProgress} />
       <Nav />
 
       {/* ---------- Scroll story ---------- */}
@@ -170,26 +170,25 @@ export default function Landing() {
             <p>Book quantity against physical, item by item, on your phone in the godown. Every photo is stamped with GPS and time.</p>
           </div>
 
-          <div ref={ref("sift")} className="lp-chapter lp-side">
-            <div className="lp-num">02 · Sift</div>
-            <h2 className="display">What doesn&apos;t count<br /><em>falls away.</em></h2>
-            <p>Slow-moving, obsolete and damaged stock is excluded automatically. Then trade creditors and the bank&apos;s margin come off.</p>
+          <div ref={ref("compute")} className="lp-chapter lp-side">
+            <div className="lp-num">02 · Compute</div>
+            <h2 className="display">Drawing power,<br /><em>worked out.</em></h2>
+            <div className="lp-counter"><span className="cur">₹</span><span ref={counterRef}>0.00</span></div>
+            <p>Slow, obsolete and damaged stock is excluded. Creditors and the bank&apos;s margin come off, eligible book debts go on, capped at the limit. Every step is shown.</p>
             <div className="lp-legend">
-              <span><i style={{ background: "#ec8576" }} />Ineligible</span>
-              <span><i style={{ background: "#5d6773" }} />Creditors</span>
-              <span><i style={{ background: "#785437" }} />Margin</span>
+              <span><i style={{ background: "#8a98aa" }} />Stock</span>
+              <span><i style={{ background: "#ec8576" }} />Excluded</span>
+              <span><i style={{ background: "#d6a776" }} />Drawing power</span>
+              <span><i style={{ background: "#86bfa2" }} />Book debts</span>
             </div>
           </div>
 
-          <div ref={ref("prove")} className="lp-chapter lp-side">
-            <div className="lp-num">03 · Prove</div>
-            <h2 className="display">Drawing power,<br /><em>settled.</em></h2>
-            <div className="lp-counter"><span className="cur">₹</span><span ref={counterRef}>0.00</span></div>
-            <p>Stock plus eligible book debts, capped at the limit, set against ₹46.50 L outstanding. The ₹15.18 L shortfall is flagged before the bank finds it.</p>
-            <div className="lp-legend">
-              <span><i style={{ background: "#d6a776" }} />Stock DP</span>
-              <span><i style={{ background: "#86bfa2" }} />Book debts</span>
-              <span><i style={{ border: "1.5px dashed #ec8576" }} />Shortfall</span>
+          <div ref={ref("report")} className="lp-chapter lp-side">
+            <div className="lp-num">03 · Report</div>
+            <h2 className="display">Bank-ready.<br /><em>Signed.</em></h2>
+            <p>Every number flows into the bank&apos;s own format, with the checklist, the photos and your UDIN. Download it as a PDF, or as Excel with live formulas.</p>
+            <div className="formats" style={{ marginTop: 18 }}>
+              {["SBI", "PNB", "Bank of Baroda", "ICAI"].map((f) => <span key={f}>{f}</span>)}
             </div>
           </div>
 
