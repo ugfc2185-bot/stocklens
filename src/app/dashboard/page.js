@@ -9,11 +9,16 @@ import TopBar from "@/components/TopBar";
 export const metadata = { title: "Audits — StockLens" };
 export const dynamic = "force-dynamic";
 
-export default async function Dashboard() {
+export default async function Dashboard({ searchParams }) {
+  const { mine } = await searchParams;
   const user = await getUser();
   if (!user) redirect("/login");
 
-  const audits = await query("SELECT * FROM audits WHERE user_id = $1 ORDER BY updated_at DESC", [user.id]);
+  const audits = await query(
+    `SELECT a.*, u.name AS assigned_name FROM audits a LEFT JOIN users u ON u.id = a.assigned_to
+      WHERE a.firm_id = $1 ${mine ? "AND a.assigned_to = $2" : ""} ORDER BY a.updated_at DESC`,
+    mine ? [user.firm_id, user.id] : [user.firm_id]
+  );
   const rows = await Promise.all(
     audits.map(async (a) => {
       const bundle = await loadAuditBundle(a.id, { withImages: false });
@@ -33,6 +38,10 @@ export default async function Dashboard() {
           <div>
             <h1>Stock audits</h1>
             <div className="muted small">{rows.length} audits · {drafts} in progress · {irregular} with DP shortfall</div>
+            <div className="row small mt" style={{ gap: 6 }}>
+              <Link href="/dashboard" className={`badge ${mine ? "grey" : "blue"}`}>All firm audits</Link>
+              <Link href="/dashboard?mine=1" className={`badge ${mine ? "blue" : "grey"}`}>Assigned to me</Link>
+            </div>
           </div>
           <Link href="/audits/new" className="btn">+ New audit</Link>
         </div>
@@ -56,6 +65,7 @@ export default async function Dashboard() {
                   </div>
                   <div className="meta">
                     {a.bank_name}{a.branch ? `, ${a.branch}` : ""} · Inspected {a.inspection_date} · {photos} photo{photos === 1 ? "" : "s"}
+                    {a.assigned_name ? ` · 👤 ${a.assigned_name}` : ""}
                   </div>
                 </div>
                 <div className="right">

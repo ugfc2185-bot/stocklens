@@ -16,8 +16,12 @@ Stock audits for cash-credit borrowers are still done on paper and Excel. The au
 - **Geotagged photos:** camera capture on mobile, compressed client-side, with GPS and timestamp stamped
 - **CSV / Excel paste import** for stock, debtors and creditors (handles `DD-MM-YYYY` dates)
 - **Bank-format report:** 10 sections, printable / Save as PDF, with UDIN sign-off
-- **Draft → Final** workflow that locks the audit once issued
-- Multi-user: each auditor only sees their own audits
+- **Bank report formats:** SBI, PNB, Bank of Baroda and General (ICAI illustrative). Each has its own title, addressee, section names, certificate wording and compliance checklist. Picked automatically from the bank name.
+- **Compliance checklist** (hypothecation board, stock register, insurance bank clause, related-party debtors…) with Yes / No / N/A and remarks, printed in the report
+- **Excel export** with live formulas: the Drawing power sheet is linked to the Stock, Debtors and Creditors sheets, so changing a number in Excel recalculates DP
+- **Team accounts for CA firms:** partners and assistants share the firm's audits. Partners assign work, finalise, delete and manage the team. Assistants do the field work. Invite by email or a single-use link.
+- **Password reset & email verification** with single-use, expiring tokens (only hashes stored)
+- **Draft → Final** workflow: once a partner finalises, the audit is locked until reopened
 
 ## Tech stack
 | Layer | Choice |
@@ -37,7 +41,9 @@ Browser (React)  ──fetch──►  Next.js route handlers  ──SQL──�
 - `src/lib/dp.js` is the drawing power engine. It's pure functions with no I/O, **shared by the browser (live recalculation) and the server (report)**, so both always agree. Covered by unit tests.
 - `src/lib/fields.js` whitelists and type-checks every column, so SQL is always parameterised and column names never come from user input.
 - Bulk imports run inside a single transaction: either every row goes in or none do.
-- Every audit query checks `user_id`, so one auditor can't read another's data.
+- Every audit query is scoped to the user's firm (`firm_id`), and role checks run on the server, not just in the UI.
+- Schema changes are idempotent migrations in `schema.sql`, so existing databases upgrade automatically on start.
+- Reset/verification/invite tokens are random 256-bit values; only their SHA-256 hash is stored, and each is single-use with an expiry.
 
 ## Run locally
 No database setup needed: without `DATABASE_URL` the app uses a built-in embedded PostgreSQL (PGlite) stored in `.data/`.
@@ -47,7 +53,7 @@ No database setup needed: without `DATABASE_URL` the app uses a built-in embedde
 **Any OS:**
 ```bash
 npm install
-npm run seed      # demo login: demo@stocklens.app / demo12345
+npm run seed      # partner: demo@stocklens.app / demo12345 · assistant: assistant@stocklens.app / demo12345
 npm run dev       # http://localhost:3000
 npm test          # DP engine unit tests
 ```
@@ -69,11 +75,13 @@ src/app/audits/[id]/           audit workspace + printable report
 src/components/                Workspace, ItemTable, Photos, DPBreakdown, AuditForm
 ```
 
+## Email
+Set `SMTP_URL` (and `MAIL_FROM`, `APP_URL`) to send real emails. Without it, verification / reset / invite emails are printed in the server window, which is handy for local use.
+
 ## Roadmap
 - Offline mode for godowns with no network (service worker + local queue)
-- Bank-specific report templates (SBI, PNB, BoB formats)
-- Excel export of the full working
-- Team accounts for CA firms (partner reviews, article assistants do the field work)
+- More bank formats (Canara, Union Bank, HDFC…), editable from the UI
+- Audit trail of who changed what
 
 ## Disclaimer
-DP rules (margins, debtor age limits, treatment of slow-moving stock) vary by bank and sanction terms. All of them are configurable per audit. Always follow the sanction letter.
+DP rules (margins, debtor age limits, treatment of slow-moving stock) vary by bank and sanction terms; all are configurable per audit. The bank report formats follow common bank/ICAI practice. Check them against the latest format your bank circulates (edit `src/lib/formats.js`). Always follow the sanction letter.

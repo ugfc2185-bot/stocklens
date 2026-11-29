@@ -3,7 +3,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 
-export default function AuthForm({ mode }) {
+export default function AuthForm({ mode, invite }) {
   const router = useRouter();
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -14,6 +14,7 @@ export default function AuthForm({ mode }) {
     setError("");
     setBusy(true);
     const body = Object.fromEntries(new FormData(e.currentTarget));
+    if (invite) body.invite = invite.token;
     const res = await fetch(`/api/auth/${mode}`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -30,26 +31,38 @@ export default function AuthForm({ mode }) {
     <div className="auth-wrap">
       <div className="card auth-card">
         <div className="brand">StockLens</div>
-        <p className="muted small" style={{ marginTop: 0 }}>
-          Bank stock audits — verification, drawing power and report in one place.
-        </p>
+        {invite ? (
+          <p className="ok small">
+            You&apos;re joining <strong>{invite.firm}</strong> as {invite.role === "partner" ? "a partner" : "an assistant"}.
+          </p>
+        ) : (
+          <p className="muted small" style={{ marginTop: 0 }}>
+            Bank stock audits: verification, drawing power and report in one place.
+          </p>
+        )}
         <form onSubmit={submit}>
           {isRegister && (
             <>
               <div><label htmlFor="name">Your name</label><input id="name" name="name" required autoComplete="name" /></div>
-              <div><label htmlFor="firm">CA firm (optional)</label><input id="firm" name="firm" /></div>
+              {!invite && <div><label htmlFor="firm">CA firm name</label><input id="firm" name="firm" placeholder="e.g. Sharma & Co., Chartered Accountants" /></div>}
             </>
           )}
-          <div><label htmlFor="email">Email</label><input id="email" name="email" type="email" required autoComplete="email" /></div>
           <div>
-            <label htmlFor="password">Password</label>
+            <label htmlFor="email">Email</label>
+            <input id="email" name="email" type="email" required autoComplete="email" defaultValue={invite?.email || ""} readOnly={!!invite?.email} />
+          </div>
+          <div>
+            <div className="row between">
+              <label htmlFor="password">Password</label>
+              {!isRegister && <Link href="/forgot-password" className="small">Forgot password?</Link>}
+            </div>
             <input id="password" name="password" type="password" required minLength={isRegister ? 8 : undefined}
               autoComplete={isRegister ? "new-password" : "current-password"} />
             {isRegister && <div className="hint">At least 8 characters</div>}
           </div>
           {error && <div className="error">{error}</div>}
           <button className="btn" style={{ width: "100%", justifyContent: "center" }} disabled={busy}>
-            {busy ? "Please wait…" : isRegister ? "Create account" : "Log in"}
+            {busy ? "Please wait…" : isRegister ? (invite ? "Join firm" : "Create account") : "Log in"}
           </button>
         </form>
         <p className="small muted" style={{ textAlign: "center", marginBottom: 0 }}>

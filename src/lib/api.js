@@ -19,11 +19,17 @@ export function withUser(handler) {
   };
 }
 
-/** Loads an audit only if it belongs to the user. */
-export async function ownedAudit(auditId, userId) {
+export const isPartner = (user) => user?.role === "partner";
+
+export function requirePartner(user) {
+  if (!isPartner(user)) throw httpError("Only a partner can do this", 403);
+}
+
+/** Loads an audit only if it belongs to the user's firm. */
+export async function ownedAudit(auditId, user) {
   const id = Number(auditId);
   if (!Number.isInteger(id)) return null;
-  return one("SELECT * FROM audits WHERE id = $1 AND user_id = $2", [id, userId]);
+  return one("SELECT * FROM audits WHERE id = $1 AND firm_id = $2", [id, user.firm_id]);
 }
 
 export function httpError(message, status = 400) {

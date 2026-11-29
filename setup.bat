@@ -15,7 +15,8 @@ call npm run seed
 if errorlevel 1 goto fail
 echo.
 echo ===== Ready! =====
-echo Log in with  demo@stocklens.app  /  demo12345
+echo Partner login:   demo@stocklens.app  /  demo12345
+echo Assistant login: assistant@stocklens.app  /  demo12345
 echo The app opens in your browser at http://localhost:3000
 echo Keep this window open while using the app. Close it to stop.
 echo.

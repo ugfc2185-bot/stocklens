@@ -6,7 +6,7 @@ async function resolve(params, user) {
   const { id, kind, itemId } = await params;
   const spec = ITEM_KINDS[kind];
   if (!spec) return { error: fail("Unknown item type", 404) };
-  const audit = await ownedAudit(id, user.id);
+  const audit = await ownedAudit(id, user);
   if (!audit) return { error: fail("Audit not found", 404) };
   if (audit.status === "final") return { error: fail("Audit is finalised — reopen it to edit", 409) };
   const iid = Number(itemId);

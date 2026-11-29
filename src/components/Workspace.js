@@ -9,6 +9,8 @@ import AuditForm from "./AuditForm";
 import ItemTable from "./ItemTable";
 import Photos from "./Photos";
 import DPBreakdown from "./DPBreakdown";
+import Checklist from "./Checklist";
+import { formatFor } from "@/lib/formats";
 
 const CONDITION_OPTS = [
   { value: "good", label: "Good" },
@@ -64,14 +66,20 @@ export default function Workspace({ id }) {
   if (error) return <div className="error">{error} — <Link href="/dashboard">back to audits</Link></div>;
   if (!data) return <div className="muted">Loading audit…</div>;
 
-  const { audit } = data;
+  const { audit, members = [], me = {} } = data;
   const { summary: s, flags } = result;
   const locked = audit.status === "final";
+  const partner = me.role === "partner";
 
   async function saveAudit(values) {
     const { audit: updated } = await api(`/api/audits/${id}`, { method: "PATCH", body: values });
     setData((d) => ({ ...d, audit: updated }));
   }
+  // The details form only saves its own fields (not status / assignee / checklist).
+  const saveDetails = (values) => {
+    const { status, assigned_to, checklist, finalised_by, finalised_at, ...rest } = values;
+    return saveAudit(rest);
+  };
   async function toggleFinal() {
     if (!locked && !audit.udin && !confirm("UDIN is empty. Finalise anyway?")) return;
     await saveAudit({ status: locked ? "draft" : "final" });
@@ -89,6 +97,7 @@ export default function Workspace({ id }) {
     ["debtors", "Book debts", data.debtors.length],
     ["creditors", "Creditors", data.creditors.length],
     ["photos", "Photos", data.photos.length],
+    ["checklist", "Checklist"],
     ["details", "Audit details"],
   ];
 
@@ -99,12 +108,29 @@ export default function Workspace({ id }) {
           <div className="small"><Link href="/dashboard">← All audits</Link></div>
           <h1 style={{ marginTop: 6 }}>{audit.borrower_name}</h1>
           <div className="muted small">
-            {audit.bank_name}{audit.branch ? `, ${audit.branch}` : ""} · {audit.facility} · A/c {audit.account_no || "—"} · Inspection {audit.inspection_date}
+            {audit.bank_name}{audit.branch ? `, ${audit.branch}` : ""} · {audit.facility} · A/c {audit.account_no || "—"} · Inspection {audit.inspection_date} · {formatFor(audit.report_format).name} format
+          </div>
+          <div className="row small mt" style={{ gap: 8 }}>
+            <span className="muted">Assigned to</span>
+            {partner && !locked ? (
+              <select value={audit.assigned_to ?? ""} style={{ width: "auto", padding: "3px 8px" }}
+                onChange={(e) => saveAudit({ assigned_to: e.target.value }).catch((err) => alert(err.message))}>
+                {!audit.assigned_to && <option value="">Unassigned</option>}
+                {members.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
+              </select>
+            ) : (
+              <strong>{members.find((m) => m.id === audit.assigned_to)?.name || "Unassigned"}</strong>
+            )}
           </div>
         </div>
         <div className="row">
           <span className={`badge ${locked ? "green" : "grey"}`}>{locked ? "Finalised" : "Draft"}</span>
-          <button className="btn light" onClick={toggleFinal}>{locked ? "Reopen" : "Finalise"}</button>
+          {partner ? (
+            <button className="btn light" onClick={toggleFinal}>{locked ? "Reopen" : "Finalise"}</button>
+          ) : (
+            !locked && <span className="small muted" title="Only a partner can finalise">Partner finalises</span>
+          )}
+          <a className="btn light" href={`/api/audits/${id}/export`}>Excel</a>
           <Link className="btn" href={`/audits/${id}/report`} target="_blank">Report / PDF</Link>
         </div>
       </div>
@@ -220,11 +246,17 @@ export default function Workspace({ id }) {
 
       {tab === "photos" && <Photos auditId={id} photos={data.photos} locked={locked} onChange={load} />}
 
+      {tab === "checklist" && <Checklist key={audit.report_format} audit={audit} locked={locked} onSave={saveAudit} />}
+
       {tab === "details" && (
         <div className="card">
-          <AuditForm key={audit.updated_at} initial={audit} onSubmit={saveAudit} submitLabel="Save details" disabled={locked} />
-          <hr style={{ border: 0, borderTop: "1px solid var(--line)", margin: "24px 0 16px" }} />
-          <button className="btn danger" onClick={del}>Delete this audit</button>
+          <AuditForm key={audit.updated_at} initial={audit} onSubmit={saveDetails} submitLabel="Save details" disabled={locked} />
+          {partner && (
+            <>
+              <hr style={{ border: 0, borderTop: "1px solid var(--line)", margin: "24px 0 16px" }} />
+              <button className="btn danger" onClick={del}>Delete this audit</button>
+            </>
+          )}
         </div>
       )}
     </div>

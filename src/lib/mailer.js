@@ -1,0 +1,53 @@
+// Sends email through SMTP when SMTP_URL is set (e.g. smtps://user:pass@smtp.gmail.com:465).
+// Without SMTP (local use) the message is printed in the server window instead.
+import nodemailer from "nodemailer";
+
+let transport;
+
+export const mailConfigured = () => Boolean(process.env.SMTP_URL);
+
+export function appUrl(req) {
+  if (process.env.APP_URL) return process.env.APP_URL.replace(/\/$/, "");
+  const h = req.headers;
+  const host = h.get("x-forwarded-host") || h.get("host") || "localhost:3000";
+  const proto = h.get("x-forwarded-proto") || (host.startsWith("localhost") ? "http" : "https");
+  return `${proto}://${host}`;
+}
+
+export async function sendMail({ to, subject, text }) {
+  if (!mailConfigured()) {
+    console.log(
+      `\n──────── EMAIL (SMTP not configured, printed here instead) ────────\n` +
+        `To: ${to}\nSubject: ${subject}\n\n${text}\n` +
+        `────────────────────────────────────────────────────────────────────\n`
+    );
+    return { delivered: false };
+  }
+  transport ??= nodemailer.createTransport(process.env.SMTP_URL);
+  await transport.sendMail({ from: process.env.MAIL_FROM || "StockLens <no-reply@stocklens.app>", to, subject, text });
+  return { delivered: true };
+}
+
+export async function sendVerification(user, link) {
+  return sendMail({
+    to: user.email,
+    subject: "Verify your StockLens email",
+    text: `Hi ${user.name},\n\nConfirm your email address by opening this link (valid for 48 hours):\n${link}\n\nIf you didn't create a StockLens account, ignore this email.`,
+  });
+}
+
+export async function sendReset(user, link) {
+  return sendMail({
+    to: user.email,
+    subject: "Reset your StockLens password",
+    text: `Hi ${user.name},\n\nSomeone asked to reset your StockLens password. Open this link to choose a new one (valid for 1 hour):\n${link}\n\nIf this wasn't you, ignore this email — your password won't change.`,
+  });
+}
+
+export async function sendInvite(email, firmName, inviter, role, link) {
+  return sendMail({
+    to: email,
+    subject: `${inviter} invited you to ${firmName} on StockLens`,
+    text: `${inviter} has invited you to join ${firmName} on StockLens as ${role === "partner" ? "a partner" : "an assistant"}.\n\nCreate your account here (link valid for 7 days):\n${link}`,
+  });
+}

@@ -6,6 +6,8 @@ import { loadAuditBundle } from "@/lib/bundle";
 import { computeDrawingPower, fmt } from "@/lib/dp";
 import DPBreakdown from "@/components/DPBreakdown";
 import PrintButton from "./PrintButton";
+import { formatFor, CHECKLIST } from "@/lib/formats";
+import { one } from "@/lib/db";
 
 export const metadata = { title: "Stock Audit Report — StockLens" };
 export const dynamic = "force-dynamic";
@@ -17,11 +19,15 @@ export default async function Report({ params }) {
   const user = await getUser();
   if (!user) redirect("/login");
   const { id } = await params;
-  const audit = await ownedAudit(id, user.id);
+  const audit = await ownedAudit(id, user);
   if (!audit) notFound();
   const bundle = await loadAuditBundle(audit.id);
   const { stock, debtors, summary: s, flags } = computeDrawingPower(audit, bundle);
   const categories = Object.entries(s.byCategory);
+  const fmtx = formatFor(audit.report_format);
+  const answers = audit.checklist || {};
+  const ANS = { yes: "Yes", no: "No", na: "N/A" };
+  const finaliser = audit.finalised_by ? await one("SELECT name FROM users WHERE id = $1", [audit.finalised_by]) : null;
 
   return (
     <>
@@ -35,12 +41,12 @@ export default async function Report({ params }) {
             Draft report — finalise the audit before issuing it to the bank.
           </p>
         )}
-        <h1>Stock Audit Report</h1>
-        <p style={{ textAlign: "center", marginTop: 0 }}>
-          Submitted to {audit.bank_name}{audit.branch ? `, ${audit.branch} Branch` : ""}
-        </p>
+        <h1>{fmtx.title}</h1>
+        <p style={{ textAlign: "center", marginTop: 0, fontSize: 11 }}>{fmtx.name} format</p>
+        <p>To,<br />{fmtx.addressee(audit)}</p>
+        <p>{fmtx.intro({ ...audit, inspection_date: d(audit.inspection_date) })}</p>
 
-        <h2>1. Account particulars</h2>
+        <h2>1. {fmtx.sections.particulars}</h2>
         <table className="kv">
           <tbody>
             <tr><td>Name of borrower</td><td>{audit.borrower_name}</td></tr>
@@ -143,12 +149,28 @@ export default async function Report({ params }) {
           <p>No exceptions noted.</p>
         )}
 
-        <h2>9. Auditor&apos;s observations</h2>
+        <h2>9. {fmtx.sections.checklist}</h2>
+        <table>
+          <thead><tr><th style={{ width: 28 }}>#</th><th>Point</th><th style={{ width: 60 }}>Reply</th><th>Remarks</th></tr></thead>
+          <tbody>
+            {fmtx.checklist.map((k, i) => (
+              <tr key={k}>
+                <td>{i + 1}</td><td>{CHECKLIST[k]}</td>
+                <td>{ANS[answers[k]?.answer] || "—"}</td><td>{answers[k]?.remark || ""}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+
+        <h2>10. {fmtx.sections.observations}</h2>
         <div className="obs">{audit.observations || "—"}</div>
+
+        <h2>11. Certificate</h2>
+        <p>{fmtx.certificate}</p>
 
         {bundle.photos.length > 0 && (
           <>
-            <h2>10. Photographic evidence</h2>
+            <h2>12. Photographic evidence</h2>
             <div className="photos">
               {bundle.photos.map((p) => (
                 <figure key={p.id}>
@@ -174,6 +196,7 @@ export default async function Report({ params }) {
             ______________________<br />
             {audit.auditor_name || user.name}<br />
             UDIN: {audit.udin || "____________________"}
+            {finaliser && <><br /><span style={{ fontSize: 10 }}>Finalised by {finaliser.name} on {new Date(audit.finalised_at).toLocaleDateString("en-IN")}</span></>}
           </div>
         </div>
       </article>

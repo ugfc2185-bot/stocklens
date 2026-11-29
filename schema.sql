@@ -87,3 +87,59 @@ CREATE TABLE IF NOT EXISTS photos (
   taken_at   TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 CREATE INDEX IF NOT EXISTS photos_audit_idx ON photos(audit_id);
+
+-- ============================================================
+-- v2 migrations (idempotent: safe to run on every start)
+-- ============================================================
+
+-- Firms & team roles
+CREATE TABLE IF NOT EXISTS firms (
+  id         SERIAL PRIMARY KEY,
+  name       TEXT NOT NULL,
+  owner_id   INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+ALTER TABLE users ADD COLUMN IF NOT EXISTS firm_id INTEGER REFERENCES firms(id) ON DELETE CASCADE;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS role TEXT NOT NULL DEFAULT 'partner';
+ALTER TABLE users ADD COLUMN IF NOT EXISTS email_verified_at TIMESTAMPTZ;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS active BOOLEAN NOT NULL DEFAULT TRUE;
+
+-- Every user without a firm gets their own firm (as partner)
+INSERT INTO firms (name, owner_id)
+  SELECT COALESCE(NULLIF(u.firm, ''), u.name || ' (firm)'), u.id FROM users u
+  WHERE u.firm_id IS NULL AND NOT EXISTS (SELECT 1 FROM firms f WHERE f.owner_id = u.id);
+UPDATE users u SET firm_id = f.id FROM firms f WHERE f.owner_id = u.id AND u.firm_id IS NULL;
+
+ALTER TABLE audits ADD COLUMN IF NOT EXISTS firm_id INTEGER REFERENCES firms(id) ON DELETE CASCADE;
+ALTER TABLE audits ADD COLUMN IF NOT EXISTS assigned_to INTEGER REFERENCES users(id) ON DELETE SET NULL;
+ALTER TABLE audits ADD COLUMN IF NOT EXISTS report_format TEXT NOT NULL DEFAULT 'general';
+ALTER TABLE audits ADD COLUMN IF NOT EXISTS checklist JSONB NOT NULL DEFAULT '{}'::jsonb;
+ALTER TABLE audits ADD COLUMN IF NOT EXISTS finalised_by INTEGER REFERENCES users(id) ON DELETE SET NULL;
+ALTER TABLE audits ADD COLUMN IF NOT EXISTS finalised_at TIMESTAMPTZ;
+UPDATE audits a SET firm_id = u.firm_id FROM users u WHERE a.user_id = u.id AND a.firm_id IS NULL;
+CREATE INDEX IF NOT EXISTS audits_firm_idx ON audits(firm_id);
+
+-- Team invites
+CREATE TABLE IF NOT EXISTS invites (
+  id          SERIAL PRIMARY KEY,
+  firm_id     INTEGER NOT NULL REFERENCES firms(id) ON DELETE CASCADE,
+  email       TEXT,
+  role        TEXT NOT NULL DEFAULT 'assistant' CHECK (role IN ('partner','assistant')),
+  token_hash  TEXT NOT NULL UNIQUE,
+  created_by  INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  expires_at  TIMESTAMPTZ NOT NULL,
+  used_at     TIMESTAMPTZ,
+  created_at  TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+-- Email verification & password reset tokens (only a hash is stored)
+CREATE TABLE IF NOT EXISTS user_tokens (
+  id          SERIAL PRIMARY KEY,
+  user_id     INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  kind        TEXT NOT NULL CHECK (kind IN ('verify','reset')),
+  token_hash  TEXT NOT NULL UNIQUE,
+  expires_at  TIMESTAMPTZ NOT NULL,
+  used_at     TIMESTAMPTZ,
+  created_at  TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS user_tokens_user_idx ON user_tokens(user_id, kind);

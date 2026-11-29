@@ -7,7 +7,7 @@ export const POST = withUser(async (req, { params }, user) => {
   const { id, kind } = await params;
   const spec = ITEM_KINDS[kind];
   if (!spec) return fail("Unknown item type", 404);
-  const audit = await ownedAudit(id, user.id);
+  const audit = await ownedAudit(id, user);
   if (!audit) return fail("Audit not found", 404);
   if (audit.status === "final") return fail("Audit is finalised — reopen it to edit", 409);
 

@@ -25,6 +25,9 @@ export const AUDIT_FIELDS = {
   udin: "text",
   observations: "text",
   status: "status",
+  report_format: "format",
+  checklist: "checklist",
+  assigned_to: "user_ref",
 };
 
 export const ITEM_KINDS = {
@@ -59,6 +62,8 @@ export const ITEM_KINDS = {
     fields: { image_data: "image", caption: "text", lat: "float", lng: "float", accuracy: "float", taken_at: "timestamp" },
   },
 };
+
+import { FORMAT_IDS } from "./formats.js";
 
 export const CATEGORIES = ["Raw Material", "Work in Progress", "Finished Goods", "Stores & Spares", "Packing Material", "Traded Goods"];
 export const CONDITIONS = ["good", "slow", "obsolete", "damaged"];
@@ -117,6 +122,24 @@ function coerce(type, value, key) {
       const v = String(value).toLowerCase().trim();
       if (!CONDITIONS.includes(v)) throw new ValidationError(`condition must be one of ${CONDITIONS.join(", ")}`);
       return v;
+    }
+    case "format":
+      if (!FORMAT_IDS.includes(value)) throw new ValidationError(`report_format must be one of ${FORMAT_IDS.join(", ")}`);
+      return value;
+    case "checklist": {
+      if (typeof value !== "object" || Array.isArray(value)) throw new ValidationError("checklist must be an object");
+      const out = {};
+      for (const [k, v] of Object.entries(value).slice(0, 200)) {
+        if (!/^[a-z0-9_]{1,60}$/.test(k)) continue;
+        const ans = ["yes", "no", "na", ""].includes(v?.answer) ? v.answer : "";
+        out[k] = { answer: ans, remark: String(v?.remark ?? "").slice(0, 1000) };
+      }
+      return JSON.stringify(out);
+    }
+    case "user_ref": {
+      const n = Number(value);
+      if (!Number.isInteger(n) || n <= 0) throw new ValidationError(`${key} must be a user id`);
+      return n;
     }
     case "image":
       if (!/^data:image\/(jpeg|png|webp);base64,/.test(value)) throw new ValidationError("image must be a JPEG/PNG data URL");

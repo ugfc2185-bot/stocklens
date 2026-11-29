@@ -10,7 +10,7 @@ const MAX_AGE = 60 * 60 * 24 * 7; // 7 days
 
 function secret() {
   let s = process.env.AUTH_SECRET;
-  if (!s && process.env.NODE_ENV !== "production") {
+  if (!s && (process.env.NODE_ENV !== "production" || !process.env.DATABASE_URL)) {
     // Local use: create a random secret once and keep it in .data/
     const file = path.join(process.cwd(), ".data", "auth-secret");
     if (!existsSync(file)) {
@@ -50,7 +50,12 @@ export async function getUser() {
   if (!token) return null;
   try {
     const { payload } = await jwtVerify(token, secret());
-    return await one("SELECT id, name, email, firm FROM users WHERE id = $1", [payload.uid]);
+    return await one(
+      `SELECT u.id, u.name, u.email, u.role, u.firm_id, u.email_verified_at, f.name AS firm
+         FROM users u JOIN firms f ON f.id = u.firm_id
+        WHERE u.id = $1 AND u.active`,
+      [payload.uid]
+    );
   } catch {
     return null;
   }

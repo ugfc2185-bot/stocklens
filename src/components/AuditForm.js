@@ -1,5 +1,8 @@
 "use client";
 import { useState } from "react";
+import { FORMATS } from "@/lib/formats";
+
+const FORMAT_OPTS = Object.values(FORMATS).map((f) => ({ value: f.id, label: f.name }));
 
 const today = () => new Date().toISOString().slice(0, 10);
 
@@ -13,6 +16,7 @@ const GROUPS = [
       ["account_no", "Account no.", "text"],
       ["facility", "Facility", "text", { placeholder: "Cash Credit" }],
       ["borrower_address", "Godown / unit address", "text", { span: "span2" }],
+      ["report_format", "Report format", "select", { options: FORMAT_OPTS, hint: "Auto-picked from the bank name; change if needed" }],
     ],
   },
   {
@@ -106,7 +110,12 @@ export default function AuditForm({ initial = AUDIT_DEFAULTS, onSubmit, submitLa
                 ) : (
                   <>
                     <label htmlFor={key}>{label}</label>
-                    {type === "textarea" ? (
+                    {type === "select" ? (
+                      <select id={key} value={values[key] ?? ""} onChange={(e) => set(key, e.target.value)}>
+                        {!values[key] && <option value="">Auto (from bank name)</option>}
+                        {opt.options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+                      </select>
+                    ) : type === "textarea" ? (
                       <textarea id={key} value={values[key] ?? ""} onChange={(e) => set(key, e.target.value)}
                         placeholder="e.g. Stock found stored in a dry godown, hypothecation board displayed…" />
                     ) : (
