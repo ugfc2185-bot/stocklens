@@ -23,7 +23,7 @@ Stock audits for cash-credit borrowers are still done on paper and Excel. The au
 | Layer | Choice |
 |---|---|
 | Frontend + API | Next.js (App Router, React 19) |
-| Database | PostgreSQL (Neon in production) with plain SQL via `pg` |
+| Database | PostgreSQL: Neon in production via `pg`, embedded PGlite for zero-setup local use |
 | Auth | bcrypt password hashes + signed JWT in an httpOnly cookie (`jose`) |
 | Tests | Node's built-in test runner (`node --test`) |
 | Deploy | Vercel + Neon |
@@ -40,17 +40,18 @@ Browser (React)  ──fetch──►  Next.js route handlers  ──SQL──�
 - Every audit query checks `user_id`, so one auditor can't read another's data.
 
 ## Run locally
-**Windows, easiest:** double-click `setup.bat` the first time (it installs everything, asks for your Neon connection string and opens the app). After that, double-click `start.bat`.
+No database setup needed: without `DATABASE_URL` the app uses a built-in embedded PostgreSQL (PGlite) stored in `.data/`.
 
-**Manual:**
+**Windows:** double-click `setup.bat` the first time (installs everything, adds demo data, opens the app). After that, double-click `start.bat`.
+
+**Any OS:**
 ```bash
 npm install
-cp .env.example .env.local        # set DATABASE_URL and AUTH_SECRET (Node 22.9+ required)
-npm run db:init                   # create tables
-npm run seed                      # optional: demo login demo@stocklens.app / demo12345
-npm run dev                       # http://localhost:3000
-npm test                          # DP engine unit tests
+npm run seed      # demo login: demo@stocklens.app / demo12345
+npm run dev       # http://localhost:3000
+npm test          # DP engine unit tests
 ```
+To use a hosted Postgres instead (e.g. Neon), copy `.env.example` to `.env.local`, set `DATABASE_URL` and `AUTH_SECRET`, then run `npm run db:init`.
 
 ## Deploy (free)
 1. Create a Postgres database on [Neon](https://neon.tech) and copy the connection string (with `?sslmode=require`).

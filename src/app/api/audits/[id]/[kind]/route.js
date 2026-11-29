@@ -1,4 +1,4 @@
-import { pool } from "@/lib/db";
+import { transaction } from "@/lib/db";
 import { withUser, json, fail, ownedAudit } from "@/lib/api";
 import { ITEM_KINDS, pick } from "@/lib/fields";
 
@@ -24,25 +24,18 @@ export const POST = withUser(async (req, { params }, user) => {
     }
   });
 
-  const client = await pool().connect();
-  try {
-    await client.query("BEGIN");
-    const inserted = [];
+  const inserted = await transaction(async (tx) => {
+    const out = [];
     for (const { cols, vals } of prepared) {
       const ph = cols.map((_, i) => `$${i + 2}`).join(", ");
-      const res = await client.query(
+      const rows = await tx.query(
         `INSERT INTO ${spec.table} (audit_id, ${cols.join(", ")}) VALUES ($1, ${ph}) RETURNING *`,
         [audit.id, ...vals]
       );
-      inserted.push(res.rows[0]);
+      out.push(rows[0]);
     }
-    await client.query("UPDATE audits SET updated_at = now() WHERE id = $1", [audit.id]);
-    await client.query("COMMIT");
-    return json({ rows: inserted }, 201);
-  } catch (e) {
-    await client.query("ROLLBACK");
-    throw e;
-  } finally {
-    client.release();
-  }
+    await tx.query("UPDATE audits SET updated_at = now() WHERE id = $1", [audit.id]);
+    return out;
+  });
+  return json({ rows: inserted }, 201);
 });

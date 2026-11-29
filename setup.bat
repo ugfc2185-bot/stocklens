@@ -1,41 +1,25 @@
 @echo off
-setlocal
 title StockLens setup
 cd /d "%~dp0"
 echo.
 echo ===== StockLens setup =====
 echo.
-
 where node >nul 2>nul
 if errorlevel 1 goto nonode
-
-if exist .env.local goto install
-echo You need a free PostgreSQL database from https://neon.tech
-echo (Sign up, create a project, copy the connection string.)
-echo.
-start "" https://console.neon.tech
-set /p DBURL=Paste your Neon connection string here and press Enter: 
-if not defined DBURL goto nourl
-node -e "const c=require('crypto');require('fs').writeFileSync('.env.local','DATABASE_URL='+process.env.DBURL.trim()+'\nAUTH_SECRET='+c.randomBytes(32).toString('hex')+'\n')"
-echo Saved settings to .env.local
-
-:install
-echo.
-echo Installing packages (takes 1-2 minutes the first time)...
+echo Installing packages (1-2 minutes the first time)...
 call npm install
 if errorlevel 1 goto fail
 echo.
-echo Creating database tables...
-call npm run db:init
-if errorlevel 1 goto dbfail
+echo Creating the local database with demo data...
 call npm run seed
-if errorlevel 1 goto dbfail
+if errorlevel 1 goto fail
 echo.
 echo ===== Ready! =====
 echo Log in with  demo@stocklens.app  /  demo12345
-echo Opening http://localhost:3000 ... (close this window to stop the app)
+echo The app opens in your browser at http://localhost:3000
+echo Keep this window open while using the app. Close it to stop.
 echo.
-start "" cmd /c "timeout /t 8 >nul & start http://localhost:3000"
+start "" cmd /c "timeout /t 10 >nul & start http://localhost:3000"
 call npm run dev
 goto end
 
@@ -45,17 +29,8 @@ echo Install the LTS version, then double-click setup.bat again.
 start "" https://nodejs.org
 goto end
 
-:nourl
-echo No connection string entered. Run setup.bat again.
-goto end
-
-:dbfail
-echo.
-echo Could not connect to the database. Check the connection string in .env.local
-echo (open it with Notepad), fix it, then run setup.bat again.
-goto end
-
 :fail
+echo.
 echo Something went wrong. Take a screenshot of this window and send it to Claude.
 
 :end

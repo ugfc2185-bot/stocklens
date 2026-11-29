@@ -1,14 +1,10 @@
 // Creates a demo login (demo@stocklens.app / demo12345) with one realistic audit.
-import pg from "pg";
+import "./env.js";
 import bcrypt from "bcryptjs";
+import { query, initSchema, close } from "../src/lib/db.js";
 
-const url = process.env.DATABASE_URL;
-if (!url) {
-  console.error("DATABASE_URL is not set");
-  process.exit(1);
-}
-const db = new pg.Client({ connectionString: url, ssl: url.includes("sslmode=require") ? { rejectUnauthorized: false } : undefined });
-await db.connect();
+await initSchema();
+const db = { query: async (t, p) => ({ rows: await query(t, p) }) };
 
 const daysAgo = (n) => new Date(Date.now() - n * 86400000).toISOString().slice(0, 10);
 
@@ -55,5 +51,5 @@ for (const c of [["Jindal Steel Ltd", 820000], ["SAIL Stockyard Siliguri", 51000
   await db.query("INSERT INTO creditors (audit_id, party, amount) VALUES ($1,$2,$3)", [audit.id, ...c]);
 }
 
-await db.end();
+await close();
 console.log("Seeded. Log in with demo@stocklens.app / demo12345");

@@ -7,10 +7,11 @@
     "build": "next build",
     "start": "next start",
     "test": "node --test src/lib/*.test.js",
-    "db:init": "node --env-file-if-exists=.env.local scripts/init-db.js",
-    "seed": "node --env-file-if-exists=.env.local scripts/seed.js"
+    "db:init": "node scripts/init-db.js",
+    "seed": "node scripts/seed.js"
   },
   "dependencies": {
+    "@electric-sql/pglite": "^0.6.1",
     "bcryptjs": "^3.0.3",
     "jose": "^6.2.18",
     "next": "^16.4.6",
@@ -21,6 +22,6 @@
   "private": true,
   "type": "module",
   "engines": {
-    "node": ">=22.9"
+    "node": ">=20"
   }
 }
