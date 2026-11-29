@@ -40,6 +40,9 @@ Browser (React)  ──fetch──►  Next.js route handlers  ──SQL──�
 - Every audit query checks `user_id`, so one auditor can't read another's data.
 
 ## Run locally
+**Windows, easiest:** double-click `setup.bat` the first time (it installs everything, asks for your Neon connection string and opens the app). After that, double-click `start.bat`.
+
+**Manual:**
 ```bash
 npm install
 cp .env.example .env.local        # set DATABASE_URL and AUTH_SECRET (Node 22.9+ required)
