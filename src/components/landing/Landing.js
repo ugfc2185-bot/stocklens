@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import ParticleScene from "./ParticleScene";
+import LedgerScene from "./LedgerScene";
 import Waterfall from "../viz/Waterfall";
 import CoverageMeter from "../viz/CoverageMeter";
 import { compactINR } from "@/lib/format";
@@ -146,7 +146,7 @@ export default function Landing() {
 
   return (
     <div className="lp">
-      <ParticleScene storyRef={storyRef} onProgress={onProgress} />
+      <LedgerScene storyRef={storyRef} onProgress={onProgress} />
       <Nav />
 
       {/* ---------- Scroll story ---------- */}
@@ -166,8 +166,8 @@ export default function Landing() {
 
           <div ref={ref("count")} className="lp-chapter lp-side">
             <div className="lp-num">01 · Count</div>
-            <h2 className="display">Every carton,<br />on the record.</h2>
-            <p>Book quantity against physical, item by item, on your phone in the godown. Every photo is stamped with GPS and time.</p>
+            <h2 className="display">Every line,<br /><em>ticked.</em></h2>
+            <p>The borrower&apos;s stock register, checked item by item: book quantity against physical, on your phone in the godown, with geotagged photos as proof.</p>
           </div>
 
           <div ref={ref("compute")} className="lp-chapter lp-side">
@@ -185,7 +185,7 @@ export default function Landing() {
 
           <div ref={ref("report")} className="lp-chapter lp-side">
             <div className="lp-num">03 · Report</div>
-            <h2 className="display">Bank-ready.<br /><em>Signed.</em></h2>
+            <h2 className="display">Bank-ready.<br /><em>Stamped.</em></h2>
             <p>Every number flows into the bank&apos;s own format, with the checklist, the photos and your UDIN. Download it as a PDF, or as Excel with live formulas.</p>
             <div className="formats" style={{ marginTop: 18 }}>
               {["SBI", "PNB", "Bank of Baroda", "ICAI"].map((f) => <span key={f}>{f}</span>)}
