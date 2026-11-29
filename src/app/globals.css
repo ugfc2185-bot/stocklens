@@ -810,8 +810,8 @@ a { color: var(--accent-3); }
 .lp-lede { font-size: clamp(1rem, 1.3vw, 1.15rem); color: var(--ink-2); max-width: 46ch; margin-top: 22px; line-height: 1.55; }
 .lp-cta { height: 46px !important; padding: 0 22px !important; font-size: 0.95rem !important; border-radius: 12px !important; }
 .lp-side { left: max(28px, 6vw); top: 50%; translate: 0 -50%; max-width: 440px; padding: 28px 30px; border-radius: 22px;
-  background: linear-gradient(180deg, rgba(20,23,28,.8), rgba(20,23,28,.62));
-  backdrop-filter: blur(22px) saturate(1.3); -webkit-backdrop-filter: blur(18px) saturate(1.3);
+  background: linear-gradient(180deg, rgba(20,23,28,.55), rgba(20,23,28,.3));
+  backdrop-filter: blur(18px) saturate(1.3); -webkit-backdrop-filter: blur(18px) saturate(1.3);
   box-shadow: inset 0 0 0 1px rgba(255,255,255,.08), inset 0 1px 0 rgba(255,255,255,.1), 0 30px 60px -30px rgba(0,0,0,.8); }
 .lp-side h2.display { font-size: clamp(2.2rem, 4vw, 3.4rem); margin: 10px 0 14px; }
 .lp-side p { color: var(--ink-2); margin: 0; line-height: 1.6; }

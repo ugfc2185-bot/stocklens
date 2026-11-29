@@ -43,8 +43,19 @@ function pglite() {
   return g.__stocklensLite;
 }
 
+// Hosted Postgres: create/upgrade tables once per server start (schema.sql is idempotent)
+function pgReady() {
+  if (!g.__stocklensSchema) {
+    g.__stocklensSchema = pgPool()
+      .query(readFileSync(path.join(process.cwd(), "schema.sql"), "utf8"))
+      .catch((e) => { g.__stocklensSchema = undefined; throw e; });
+  }
+  return g.__stocklensSchema;
+}
+
 export async function query(text, params = []) {
   if (usePglite()) return (await (await pglite()).query(text, params)).rows;
+  await pgReady();
   return (await pgPool().query(text, params)).rows;
 }
 
@@ -59,6 +70,7 @@ export async function transaction(fn) {
     const db = await pglite();
     return db.transaction((tx) => fn({ query: async (t, p = []) => (await tx.query(t, p)).rows }));
   }
+  await pgReady();
   const client = await pgPool().connect();
   try {
     await client.query("BEGIN");
@@ -79,11 +91,11 @@ export async function initSchema() {
     await pglite(); // schema runs on open
     return;
   }
-  await pgPool().query(readFileSync(path.join(process.cwd(), "schema.sql"), "utf8"));
+  await pgReady();
 }
 
 export async function close() {
   if (g.__stocklensLite) await (await g.__stocklensLite).close();
   if (g.__stocklensPool) await g.__stocklensPool.end();
-  g.__stocklensLite = g.__stocklensPool = undefined;
+  g.__stocklensLite = g.__stocklensPool = g.__stocklensSchema = undefined;
 }
