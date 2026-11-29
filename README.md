@@ -42,7 +42,7 @@ Browser (React)  ──fetch──►  Next.js route handlers  ──SQL──�
 ## Run locally
 ```bash
 npm install
-cp .env.example .env.local        # set DATABASE_URL and AUTH_SECRET
+cp .env.example .env.local        # set DATABASE_URL and AUTH_SECRET (Node 22.9+ required)
 npm run db:init                   # create tables
 npm run seed                      # optional: demo login demo@stocklens.app / demo12345
 npm run dev                       # http://localhost:3000
