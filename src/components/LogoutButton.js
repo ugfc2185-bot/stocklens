@@ -5,7 +5,7 @@ export default function LogoutButton() {
   const router = useRouter();
   return (
     <button
-      className="btn light sm"
+      className="btn ghost sm"
       onClick={async () => {
         await fetch("/api/auth/logout", { method: "POST" });
         router.push("/login");

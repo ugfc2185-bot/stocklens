@@ -26,8 +26,9 @@ export default function Checklist({ audit, locked, onSave }) {
     <div className="card">
       <div className="row between mb">
         <div>
+          <div className="eyebrow">{fmt.name}</div>
           <h2 style={{ margin: 0 }}>{fmt.sections.checklist}</h2>
-          <div className="small muted">{fmt.name} format · {answered} of {fmt.checklist.length} answered</div>
+          <div className="small muted">{answered} of {fmt.checklist.length} answered</div>
         </div>
         <span className="small muted">{status}</span>
       </div>

@@ -1,4 +1,9 @@
+import { GeistSans } from "geist/font/sans";
+import { GeistMono } from "geist/font/mono";
+import "@fontsource/instrument-serif/400.css";
+import "@fontsource/instrument-serif/400-italic.css";
 import "./globals.css";
+import Toaster from "@/components/Toaster";
 
 export const metadata = {
   title: "StockLens — Bank Stock Audit",
@@ -9,15 +14,18 @@ export const metadata = {
 };
 
 export const viewport = {
-  themeColor: "#0f1b2d",
+  themeColor: "#f4f2ec",
   width: "device-width",
   initialScale: 1,
 };
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en">
-      <body>{children}</body>
+    <html lang="en" className={`${GeistSans.variable} ${GeistMono.variable}`}>
+      <body>
+        {children}
+        <Toaster />
+      </body>
     </html>
   );
 }

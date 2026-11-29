@@ -12,9 +12,14 @@ export default async function NewAudit() {
     <>
       <TopBar user={user} />
       <main className="container" style={{ maxWidth: 900 }}>
-        <h1>New stock audit</h1>
-        <p className="muted">Fill in what you have now — everything can be edited later.</p>
-        <div className="card mt">
+        <header className="page-head rise">
+          <div>
+            <div className="crumbs"><a href="/dashboard">Audits</a><span>/</span><span>New</span></div>
+            <h1 className="display">A new <em>stock audit</em></h1>
+            <div className="muted">Fill in what you have now. Everything can be edited later.</div>
+          </div>
+        </header>
+        <div className="card rise" style={{ "--i": 1, padding: 30 }}>
           <NewAuditForm auditorName={user.firm ? `${user.name}, ${user.firm}` : user.name} />
         </div>
       </main>

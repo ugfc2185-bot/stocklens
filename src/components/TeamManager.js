@@ -1,6 +1,7 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
 import { api } from "@/lib/client";
+import { toast } from "@/lib/toast";
 
 export default function TeamManager() {
   const [data, setData] = useState(null);
@@ -17,7 +18,7 @@ export default function TeamManager() {
   async function run(fn) {
     setError("");
     setBusy(true);
-    try { await fn(); await load(); } catch (e) { setError(e.message); } finally { setBusy(false); }
+    try { await fn(); await load(); } catch (e) { setError(e.message); toast(e.message, "err"); } finally { setBusy(false); }
   }
 
   if (!data) return <div className="muted">{error || "Loading team…"}</div>;
@@ -25,13 +26,19 @@ export default function TeamManager() {
 
   return (
     <div>
-      <h1>Team</h1>
-      <p className="muted">{data.firm} · {data.members.filter((m) => m.active).length} active members</p>
+      <header className="page-head rise">
+        <div>
+          <div className="eyebrow">{data.firm}</div>
+          <h1 className="display">Your <em>team</em></h1>
+          <div className="muted">{data.members.filter((m) => m.active).length} active members</div>
+        </div>
+      </header>
       {error && <div className="error mb">{error}</div>}
 
       {isPartner && (
-        <div className="card mb">
-          <h2>Invite a team member</h2>
+        <div className="card mb rise" style={{ "--i": 1 }}>
+          <div className="eyebrow">Invite</div>
+          <h2>Add someone to the firm</h2>
           <p className="small muted" style={{ marginTop: 0 }}>
             <strong>Partners</strong> can finalise audits, assign work, delete audits and manage the team.{" "}
             <strong>Assistants</strong> can create audits and do the field work (stock, debtors, photos) but can&apos;t finalise.
@@ -59,7 +66,7 @@ export default function TeamManager() {
               </div>
               <div className="row mt" style={{ gap: 8 }}>
                 <input readOnly value={created.link} onFocus={(e) => e.target.select()} className="grow" style={{ fontSize: 12 }} />
-                <button type="button" className="btn sm" onClick={() => navigator.clipboard?.writeText(created.link)}>Copy</button>
+                <button type="button" className="btn sm" onClick={() => { navigator.clipboard?.writeText(created.link); toast("Invite link copied"); }}>Copy</button>
               </div>
             </div>
           )}
@@ -74,7 +81,12 @@ export default function TeamManager() {
           <tbody>
             {data.members.map((m) => (
               <tr key={m.id} className={m.active ? "" : "dim"}>
-                <td>{m.name}{m.id === data.me.id && <span className="muted"> (you)</span>}</td>
+                <td>
+                  <div className="row" style={{ gap: 10, flexWrap: "nowrap" }}>
+                    <span className="avatar" style={{ width: 28, height: 28, opacity: m.active ? 1 : 0.4 }}>{m.name.split(/\s+/).slice(0, 2).map((w) => w[0]).join("").toUpperCase()}</span>
+                    <span style={{ fontWeight: 600 }}>{m.name}{m.id === data.me.id && <span className="muted" style={{ fontWeight: 400 }}> (you)</span>}</span>
+                  </div>
+                </td>
                 <td>
                   {m.email}{" "}
                   {!m.email_verified_at && <span className="badge amber">Unverified</span>}

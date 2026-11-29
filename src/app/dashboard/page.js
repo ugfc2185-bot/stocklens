@@ -5,6 +5,7 @@ import { query } from "@/lib/db";
 import { loadAuditBundle } from "@/lib/bundle";
 import { computeDrawingPower, fmt } from "@/lib/dp";
 import TopBar from "@/components/TopBar";
+import { compactINR, pct } from "@/lib/format";
 
 export const metadata = { title: "Audits — StockLens" };
 export const dynamic = "force-dynamic";
@@ -23,58 +24,89 @@ export default async function Dashboard({ searchParams }) {
     audits.map(async (a) => {
       const bundle = await loadAuditBundle(a.id, { withImages: false });
       const { summary, flags } = computeDrawingPower(a, bundle);
-      return { a, summary, high: flags.filter((f) => f.level === "high").length, photos: bundle.photos.length };
+      return { a, summary, high: flags.filter((f) => f.level === "high").length, photos: bundle.photos.length, items: bundle.stock.length };
     })
   );
 
   const irregular = rows.filter((r) => r.summary.excessDrawing > 0).length;
   const drafts = rows.filter((r) => r.a.status === "draft").length;
+  const totalDP = rows.reduce((t, r) => t + r.summary.drawingPower, 0);
+  const totalShort = rows.reduce((t, r) => t + Math.max(0, r.summary.excessDrawing), 0);
+  const totalHigh = rows.reduce((t, r) => t + r.high, 0);
+  const hour = new Date().toLocaleString("en-IN", { hour: "numeric", hour12: false, timeZone: "Asia/Kolkata" });
+  const greet = hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
 
   return (
     <>
       <TopBar user={user} />
       <main className="container">
-        <div className="row between mb">
+        <header className="page-head rise">
           <div>
-            <h1>Stock audits</h1>
-            <div className="muted small">{rows.length} audits · {drafts} in progress · {irregular} with DP shortfall</div>
-            <div className="row small mt" style={{ gap: 6 }}>
-              <Link href="/dashboard" className={`badge ${mine ? "grey" : "blue"}`}>All firm audits</Link>
-              <Link href="/dashboard?mine=1" className={`badge ${mine ? "blue" : "grey"}`}>Assigned to me</Link>
-            </div>
+            <div className="eyebrow">{user.firm}</div>
+            <h1 className="display">{greet}, <em>{user.name.split(" ")[0]}</em>.</h1>
+            <div className="muted">{drafts ? `${drafts} audit${drafts > 1 ? "s" : ""} in progress` : "Nothing in progress"}{irregular ? ` · ${irregular} with a DP shortfall` : ""}</div>
           </div>
-          <Link href="/audits/new" className="btn">+ New audit</Link>
+          <Link href="/audits/new" className="btn" style={{ height: 42, padding: "0 18px" }}>+ New audit</Link>
+        </header>
+
+        {rows.length > 0 && (
+          <section className="portfolio rise" style={{ "--i": 1 }}>
+            <div><div className="eyebrow">Audits</div><div className="v">{rows.length}<small>{drafts} open</small></div></div>
+            <div><div className="eyebrow">Drawing power assessed</div><div className="v">{compactINR(totalDP)}</div></div>
+            <div><div className="eyebrow">Shortfall across accounts</div><div className={`v ${totalShort > 0 ? "bad" : ""}`}>{compactINR(totalShort)}</div></div>
+            <div><div className="eyebrow">Critical exceptions</div><div className={`v ${totalHigh ? "bad" : ""}`}>{totalHigh}</div></div>
+          </section>
+        )}
+
+        <div className="row between mb rise" style={{ "--i": 2 }}>
+          <div className="filters">
+            <Link href="/dashboard" className={mine ? "" : "on"}>All firm audits</Link>
+            <Link href="/dashboard?mine=1" className={mine ? "on" : ""}>Assigned to me</Link>
+          </div>
+          <span className="small muted">Sorted by last activity</span>
         </div>
 
         {rows.length === 0 ? (
-          <div className="card empty">
-            <h2>No audits yet</h2>
-            <p>Create your first stock audit — add the borrower, record stock on-site, and the drawing power is worked out for you.</p>
+          <div className="card empty rise" style={{ "--i": 2 }}>
+            <div className="display">{mine ? "Nothing assigned to you" : "Your first audit starts here"}</div>
+            <p>Add the borrower, record stock on-site, and StockLens works out the drawing power as you go.</p>
             <Link href="/audits/new" className="btn">Start an audit</Link>
           </div>
         ) : (
           <div className="audit-list">
-            {rows.map(({ a, summary, high, photos }) => (
-              <Link key={a.id} href={`/audits/${a.id}`} className="card audit-item" style={{ color: "inherit", textDecoration: "none" }}>
-                <div>
-                  <div className="row" style={{ gap: 8 }}>
-                    <strong>{a.borrower_name}</strong>
-                    <span className={`badge ${a.status === "final" ? "green" : "grey"}`}>{a.status === "final" ? "Final" : "Draft"}</span>
-                    {summary.excessDrawing > 0 && <span className="badge red">Shortfall ₹{fmt(summary.excessDrawing)}</span>}
-                    {high > 0 && <span className="badge amber">{high} red flag{high > 1 ? "s" : ""}</span>}
+            {rows.map(({ a, summary: s, high, photos, items }, i) => {
+              const max = Math.max(s.outstanding, s.drawingPower, 1);
+              return (
+                <Link key={a.id} href={`/audits/${a.id}`} className="audit-row rise" style={{ "--i": i + 3 }}>
+                  <div>
+                    <div className="name">
+                      {a.borrower_name}
+                      <span className={`badge ${a.status === "final" ? "green" : "grey"}`}>{a.status === "final" ? "Final" : "Draft"}</span>
+                      {high > 0 && <span className="badge red">{high} critical</span>}
+                    </div>
+                    <div className="meta">
+                      {a.bank_name}{a.branch ? `, ${a.branch}` : ""} · {new Date(a.inspection_date + "T00:00:00").toLocaleDateString("en-IN", { day: "numeric", month: "short" })} · {items} items · {photos} photos{a.assigned_name ? ` · ${a.assigned_name}` : ""}
+                    </div>
                   </div>
-                  <div className="meta">
-                    {a.bank_name}{a.branch ? `, ${a.branch}` : ""} · Inspected {a.inspection_date} · {photos} photo{photos === 1 ? "" : "s"}
-                    {a.assigned_name ? ` · 👤 ${a.assigned_name}` : ""}
+                  <div>
+                    <div className="mini" style={{ "--i": i }}>
+                      <div className="f" style={{ width: `${(s.drawingPower / max) * 100}%` }} />
+                      {s.excessDrawing > 0 && <div className="g" style={{ left: `${(s.drawingPower / max) * 100}%`, width: `${(s.excessDrawing / max) * 100}%` }} />}
+                      <div className="m" style={{ left: `calc(${(s.outstanding / max) * 100}% - 1px)` }} />
+                    </div>
+                    <div className="mini-cap">
+                      <span>Covers <b>{pct(s.drawingPower, s.outstanding) > 999 ? "999+" : pct(s.drawingPower, s.outstanding)}%</b> of O/s</span>
+                      {s.excessDrawing > 0 ? <span className="bad">−{compactINR(s.excessDrawing)}</span> : <span>+{compactINR(-s.excessDrawing)}</span>}
+                    </div>
                   </div>
-                </div>
-                <div className="right">
-                  <div className="small muted">Drawing power</div>
-                  <div style={{ fontWeight: 750, fontSize: "1.1rem" }}>₹{fmt(summary.drawingPower)}</div>
-                  <div className="small muted">Limit ₹{fmt(a.sanctioned_limit)} · O/s ₹{fmt(a.outstanding)}</div>
-                </div>
-              </Link>
-            ))}
+                  <div className="dp">
+                    <div className="eyebrow">Drawing power</div>
+                    <b>₹{fmt(s.drawingPower)}</b>
+                  </div>
+                  <span className="chev" aria-hidden>→</span>
+                </Link>
+              );
+            })}
           </div>
         )}
       </main>

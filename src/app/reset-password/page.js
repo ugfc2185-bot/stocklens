@@ -35,7 +35,7 @@ function ResetForm() {
       <label htmlFor="confirm" className="mt">Confirm new password</label>
       <input id="confirm" name="confirm" type="password" minLength={8} required autoComplete="new-password" />
       {error && <div className="error mt">{error}</div>}
-      <button className="btn mt" style={{ width: "100%", justifyContent: "center" }} disabled={busy}>
+      <button className="btn mt"  disabled={busy}>
         {busy ? "Saving…" : "Set new password"}
       </button>
     </form>
@@ -44,9 +44,10 @@ function ResetForm() {
 
 export default function ResetPassword() {
   return (
-    <div className="auth-wrap">
-      <div className="card auth-card">
-        <div className="brand">Choose a new password</div>
+    <div className="auth-pane" style={{ minHeight: "100vh" }}>
+      <div className="card auth-card rise" style={{ padding: 30 }}>
+        <div className="brand"><img src="/icon.svg" alt="" width="30" height="30" style={{ borderRadius: 9 }} /> StockLens</div>
+        <h1 className="display" style={{ fontSize: "2.2rem" }}>Choose a new <em>password</em></h1>
         <Suspense fallback={null}><ResetForm /></Suspense>
         <p className="small" style={{ textAlign: "center", marginBottom: 0 }}><Link href="/login">Back to log in</Link></p>
       </div>

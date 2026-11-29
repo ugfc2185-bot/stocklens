@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { api, parseCSV, normaliseDate } from "@/lib/client";
+import { toast } from "@/lib/toast";
 
 /**
  * Generic editable table for stock / debtors / creditors.
@@ -15,16 +16,20 @@ export default function ItemTable({ auditId, kind, rows, columns, extra = [], de
   const [busy, setBusy] = useState(false);
   const [showImport, setShowImport] = useState(false);
   const [csv, setCsv] = useState("");
+  const [fresh, setFresh] = useState(new Set());
   const base = `/api/audits/${auditId}/${kind}`;
 
-  async function run(fn) {
+  async function run(fn, msg) {
     setError("");
     setBusy(true);
     try {
-      await fn();
+      const out = await fn();
       await onChange();
+      if (out?.rows) setFresh(new Set(out.rows.map((r) => r.id)));
+      if (msg) toast(typeof msg === "function" ? msg(out) : msg);
     } catch (e) {
       setError(e.message);
+      toast(e.message, "err");
     } finally {
       setBusy(false);
     }
@@ -33,19 +38,21 @@ export default function ItemTable({ auditId, kind, rows, columns, extra = [], de
   const add = (e) => {
     e.preventDefault();
     run(async () => {
-      await api(base, { method: "POST", body: draft });
+      const out = await api(base, { method: "POST", body: draft });
       setDraft(blank());
-    });
+      return out;
+    }, "Row added");
   };
 
   const save = () => run(async () => {
     await api(`${base}/${editing.id}`, { method: "PATCH", body: editing.values });
+    setFresh(new Set([editing.id]));
     setEditing(null);
-  });
+  }, "Changes saved");
 
   const remove = (id) => {
     if (!confirm("Delete this row?")) return;
-    run(() => api(`${base}/${id}`, { method: "DELETE" }));
+    run(() => api(`${base}/${id}`, { method: "DELETE" }), "Row deleted");
   };
 
   const importCsv = () => run(async () => {
@@ -57,10 +64,11 @@ export default function ItemTable({ auditId, kind, rows, columns, extra = [], de
       return out;
     });
     if (!parsed.length) throw new Error("No rows found. First line must be the header row.");
-    await api(base, { method: "POST", body: { rows: parsed } });
+    const out = await api(base, { method: "POST", body: { rows: parsed } });
     setCsv("");
     setShowImport(false);
-  });
+    return out;
+  }, (out) => `Imported ${out.rows.length} rows`);
 
   async function readFile(e) {
     const f = e.target.files?.[0];
@@ -94,7 +102,7 @@ export default function ItemTable({ auditId, kind, rows, columns, extra = [], de
       {!locked && (
         <form onSubmit={add} className="card mb">
           <div className="row between mb">
-            <h3 style={{ margin: 0 }}>Add row</h3>
+            <div><div className="eyebrow">New entry</div><h2 style={{ margin: 0 }}>Add a row</h2></div>
             <button type="button" className="btn ghost sm" onClick={() => setShowImport((s) => !s)}>
               {showImport ? "Close import" : "Import CSV / Excel paste"}
             </button>
@@ -130,7 +138,7 @@ export default function ItemTable({ auditId, kind, rows, columns, extra = [], de
       {error && <div className="error mb">{error}</div>}
 
       {rows.length === 0 ? (
-        <div className="card empty">No rows yet.</div>
+        <div className="card empty"><div className="display">Nothing here yet</div><div className="small">Add a row above, or import from Excel / CSV.</div></div>
       ) : (
         <div className="table-wrap">
           <table>
@@ -146,7 +154,7 @@ export default function ItemTable({ auditId, kind, rows, columns, extra = [], de
               {rows.map((row, i) => {
                 const isEdit = editing?.id === row.id;
                 return (
-                  <tr key={row.id}>
+                  <tr key={row.id} className={fresh.has(row.id) ? "flash" : ""}>
                     <td className="muted">{i + 1}</td>
                     {columns.map((c) => (
                       <td key={c.key} className={c.type === "number" ? "num" : c.type === "date" ? "nowrap" : ""} style={c.key === "description" || c.key === "party" ? { minWidth: 170 } : undefined}>

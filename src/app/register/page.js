@@ -11,9 +11,9 @@ export default async function Page({ searchParams }) {
     const row = await findInvite(token);
     if (!row) {
       return (
-        <div className="auth-wrap">
-          <div className="card auth-card">
-            <div className="brand">StockLens</div>
+        <div className="auth-pane" style={{ minHeight: "100vh" }}>
+          <div className="card auth-card rise" style={{ padding: 30 }}>
+            <div className="brand" style={{ justifyContent: "center" }}><img src="/icon.svg" alt="" width="30" height="30" style={{ borderRadius: 9 }} /> StockLens</div>
             <div className="error mt">This invite link is invalid or has expired. Ask your partner to send a new one.</div>
           </div>
         </div>

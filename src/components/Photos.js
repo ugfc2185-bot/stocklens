@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { api } from "@/lib/client";
+import { toast } from "@/lib/toast";
 
 /** Resize to max 1280px and re-encode as JPEG so uploads stay small (~150–300 KB). */
 async function compress(file, max = 1280, quality = 0.72) {
@@ -60,6 +61,7 @@ export default function Photos({ auditId, photos, locked, onChange }) {
       }
       setCaption("");
       await onChange();
+      toast(files.length > 1 ? `${files.length} photos added` : "Photo added");
     } catch (err) {
       setError(err.message);
     } finally {
@@ -73,6 +75,7 @@ export default function Photos({ auditId, photos, locked, onChange }) {
     try {
       await api(`/api/audits/${auditId}/photos/${id}`, { method: "DELETE" });
       await onChange();
+      toast("Photo deleted");
     } catch (err) {
       setError(err.message);
     }
@@ -81,15 +84,18 @@ export default function Photos({ auditId, photos, locked, onChange }) {
   return (
     <div>
       {!locked && (
-        <div className="card mb">
-          <h3>Capture evidence</h3>
-          <p className="small muted" style={{ marginTop: 0 }}>
-            On your phone this opens the camera. Each photo is stamped with GPS location and time.
-          </p>
-          <div className="row">
-            <input className="grow" style={{ maxWidth: 360 }} placeholder="Caption, e.g. Godown 2 — finished goods" value={caption}
+        <div className="capture">
+          <div>
+            <div className="eyebrow">Evidence</div>
+            <h2 style={{ margin: "2px 0 4px" }}>Capture geotagged photos</h2>
+            <p className="small muted" style={{ margin: "0 0 12px" }}>
+              On a phone this opens the camera. Every photo is stamped with GPS location and time.
+            </p>
+            <input style={{ maxWidth: 420 }} placeholder="Caption, e.g. Godown 2 — finished goods" value={caption}
               onChange={(e) => setCaption(e.target.value)} />
-            <label className="btn" style={{ margin: 0, color: "#fff" }}>
+          </div>
+          <div className="row">
+            <label className="btn" style={{ margin: 0, color: "#fff", height: 44, padding: "0 20px" }}>
               {busy ? status || "Working…" : "📷 Take / upload photo"}
               <input type="file" accept="image/*" capture="environment" multiple hidden disabled={busy} onChange={upload} />
             </label>
@@ -98,12 +104,12 @@ export default function Photos({ auditId, photos, locked, onChange }) {
       )}
       {error && <div className="error mb">{error}</div>}
       {photos.length === 0 ? (
-        <div className="card empty">No photos yet.</div>
+        <div className="card empty"><div className="display">No photos yet</div><div className="small">Photos of the godown, stock stacks and hypothecation board go here.</div></div>
       ) : (
         <div className="photo-grid">
           {photos.map((p) => (
             <div key={p.id} className="photo">
-              <a href={p.image_data} target="_blank" rel="noreferrer"><img src={p.image_data} alt={p.caption || "Audit photo"} /></a>
+              <a href={p.image_data} target="_blank" rel="noreferrer" className="img" style={{ display: "block" }}><img src={p.image_data} alt={p.caption || "Audit photo"} /></a>
               <div className="info">
                 <strong>{p.caption || "Untitled"}</strong>
                 <div>{new Date(p.taken_at).toLocaleString("en-IN")}</div>

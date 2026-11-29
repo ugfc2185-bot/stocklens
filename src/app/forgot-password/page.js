@@ -19,9 +19,10 @@ export default function ForgotPassword() {
   }
 
   return (
-    <div className="auth-wrap">
-      <div className="card auth-card">
-        <div className="brand">Reset password</div>
+    <div className="auth-pane" style={{ minHeight: "100vh" }}>
+      <div className="card auth-card rise" style={{ padding: 30 }}>
+        <div className="brand"><img src="/icon.svg" alt="" width="30" height="30" style={{ borderRadius: 9 }} /> StockLens</div>
+        <h1 className="display" style={{ fontSize: "2.2rem" }}>Reset your <em>password</em></h1>
         {state?.ok ? (
           <>
             <p className="ok">If an account exists for that email, a reset link is on its way. It works for 1 hour.</p>
@@ -38,7 +39,7 @@ export default function ForgotPassword() {
             <label htmlFor="email">Email</label>
             <input id="email" name="email" type="email" required autoComplete="email" />
             {state?.error && <div className="error mt">{state.error}</div>}
-            <button className="btn mt" style={{ width: "100%", justifyContent: "center" }} disabled={busy}>
+            <button className="btn mt"  disabled={busy}>
               {busy ? "Sending…" : "Send reset link"}
             </button>
           </form>
