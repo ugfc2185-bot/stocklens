@@ -15,10 +15,8 @@ echo (Sign up, create a project, copy the connection string.)
 echo.
 start "" https://console.neon.tech
 set /p DBURL=Paste your Neon connection string here and press Enter: 
-if "%DBURL%"=="" goto nourl
-for /f %%i in ('node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"') do set SECRET=%%i
-> .env.local echo DATABASE_URL=%DBURL%
->> .env.local echo AUTH_SECRET=%SECRET%
+if not defined DBURL goto nourl
+node -e "const c=require('crypto');require('fs').writeFileSync('.env.local','DATABASE_URL='+process.env.DBURL.trim()+'\nAUTH_SECRET='+c.randomBytes(32).toString('hex')+'\n')"
 echo Saved settings to .env.local
 
 :install
