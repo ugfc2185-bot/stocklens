@@ -5,6 +5,8 @@ import nodemailer from "nodemailer";
 let transport;
 
 export const mailConfigured = () => Boolean(process.env.SMTP_URL);
+/** True when running on a host (e.g. Vercel) rather than someone's own computer. */
+export const isHosted = () => Boolean(process.env.VERCEL || process.env.HOSTED);
 
 export function appUrl(req) {
   if (process.env.APP_URL) return process.env.APP_URL.replace(/\/$/, "");

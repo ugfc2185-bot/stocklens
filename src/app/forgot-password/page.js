@@ -28,8 +28,9 @@ export default function ForgotPassword() {
             <p className="ok">If an account exists for that email, a reset link is on its way. It works for 1 hour.</p>
             {!state.mailConfigured && (
               <p className="small muted">
-                Email sending isn&apos;t set up on this computer, so the link was printed in the StockLens window
-                (the black window running the app). Copy it from there into your browser.
+                {state.hosted
+                  ? "Email sending isn't switched on yet during testing, so no email will arrive. Please contact the person who invited you to StockLens."
+                  : "Email sending isn't set up on this computer, so the link was printed in the StockLens window (the black window running the app). Copy it from there into your browser."}
               </p>
             )}
           </>
