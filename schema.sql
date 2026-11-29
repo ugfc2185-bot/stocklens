@@ -143,3 +143,9 @@ CREATE TABLE IF NOT EXISTS user_tokens (
   created_at  TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 CREATE INDEX IF NOT EXISTS user_tokens_user_idx ON user_tokens(user_id, kind);
+
+-- App-level secrets generated on first start (e.g. session signing key when AUTH_SECRET is not set)
+CREATE TABLE IF NOT EXISTS app_secrets (
+  key   TEXT PRIMARY KEY,
+  value TEXT NOT NULL
+);

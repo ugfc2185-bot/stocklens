@@ -61,8 +61,7 @@ To use a hosted Postgres instead (e.g. Neon), copy `.env.example` to `.env.local
 
 ## Deploy (free)
 1. Create a Postgres database on [Neon](https://neon.tech) and copy the connection string (with `?sslmode=require`).
-2. Run `DATABASE_URL=... npm run db:init` once.
-3. Import the repo into [Vercel](https://vercel.com) and set `DATABASE_URL` and `AUTH_SECRET` (generate with `openssl rand -hex 32`).
+3. Import the repo into [Vercel](https://vercel.com) and connect a Neon database from the Storage tab (it sets `DATABASE_URL`). Tables and the session signing key are created automatically on first start; `AUTH_SECRET` is optional.
 
 ## Project structure
 ```
