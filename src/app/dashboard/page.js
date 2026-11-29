@@ -109,6 +109,7 @@ export default async function Dashboard({ searchParams }) {
             })}
           </div>
         )}
+        <div className="legal-links" style={{ marginTop: 60 }}><Link href="/terms">Terms</Link><Link href="/privacy">Privacy</Link></div>
       </main>
     </>
   );

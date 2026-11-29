@@ -9,6 +9,7 @@ export default function TeamManager() {
   const [invite, setInvite] = useState({ email: "", role: "assistant" });
   const [created, setCreated] = useState(null);
   const [busy, setBusy] = useState(false);
+  const [resetFor, setResetFor] = useState(null); // { name, link }
 
   const load = useCallback(async () => {
     try { setData(await api("/api/team")); } catch (e) { setError(e.message); }
@@ -106,6 +107,12 @@ export default function TeamManager() {
                 <td>{m.active ? <span className="badge green">Active</span> : <span className="badge grey">Deactivated</span>}</td>
                 {isPartner && (
                   <td className="right">
+                    {m.id !== data.me.id && m.active && (
+                      <button className="btn ghost sm" disabled={busy} style={{ marginRight: 6 }}
+                        onClick={() => run(async () => setResetFor(await api(`/api/team/${m.id}/reset-link`, { method: "POST" })))}>
+                        Reset link
+                      </button>
+                    )}
                     {m.id !== data.me.id && (
                       <button className={`btn sm ${m.active ? "danger" : "ghost"}`} disabled={busy}
                         onClick={() => {
@@ -122,6 +129,30 @@ export default function TeamManager() {
           </tbody>
         </table>
       </div>
+
+      {resetFor && (
+        <div className="card mb rise">
+          <div className="eyebrow">Password reset</div>
+          <h2>Send this link to {resetFor.name}</h2>
+          <p className="small muted" style={{ marginTop: 0 }}>It works once and expires in 24 hours. Share it privately (for example on WhatsApp).</p>
+          <div className="row" style={{ gap: 8 }}>
+            <input readOnly value={resetFor.link} onFocus={(e) => e.target.select()} className="grow" style={{ fontSize: 12 }} />
+            <button type="button" className="btn sm" onClick={() => { navigator.clipboard?.writeText(resetFor.link); toast("Reset link copied"); }}>Copy</button>
+            <button type="button" className="btn ghost sm" onClick={() => setResetFor(null)}>Done</button>
+          </div>
+        </div>
+      )}
+
+      {isPartner && (
+        <div className="card mb">
+          <div className="eyebrow">Your data</div>
+          <h2>Download a copy of all firm data</h2>
+          <p className="small muted" style={{ marginTop: 0 }}>
+            Every audit, stock line, debtor, creditor, checklist and photo for {data.firm}, as one JSON file. Keep it as your own backup.
+          </p>
+          <a className="btn light" href="/api/export" onClick={() => toast("Preparing your export…")}>Download all data</a>
+        </div>
+      )}
 
       {isPartner && data.invites.length > 0 && (
         <div className="card">

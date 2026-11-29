@@ -65,6 +65,12 @@ export default function AuthForm({ mode, invite }) {
                 autoComplete={isRegister ? "new-password" : "current-password"} />
               {isRegister && <div className="hint">At least 8 characters</div>}
             </div>
+            {isRegister && (
+              <label className="consent">
+                <input type="checkbox" name="accept" required />
+                <span>I agree to the <Link href="/terms" target="_blank">Terms of Use</Link> and <Link href="/privacy" target="_blank">Privacy Policy</Link>.</span>
+              </label>
+            )}
             {error && <div className="error">{error}</div>}
             <button className="btn" disabled={busy}>
               {busy ? "One moment…" : isRegister ? (invite ? "Join firm" : "Create account") : "Log in"}
@@ -73,6 +79,7 @@ export default function AuthForm({ mode, invite }) {
           <p className="small muted" style={{ marginTop: 22 }}>
             {isRegister ? <>Have an account? <Link href="/login">Log in</Link></> : <>New to StockLens? <Link href="/register">Create an account</Link></>}
           </p>
+          <div className="legal-links" style={{ justifyContent: "flex-start" }}><Link href="/terms">Terms</Link><Link href="/privacy">Privacy</Link></div>
         </div>
       </div>
       <aside className="auth-art" aria-hidden>

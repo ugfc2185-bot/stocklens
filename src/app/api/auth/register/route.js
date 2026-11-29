@@ -7,7 +7,8 @@ import { appUrl, sendVerification, mailConfigured } from "@/lib/mailer";
 
 export async function POST(req) {
   try {
-    const { name, email: rawEmail, password, firm, invite: inviteToken } = await req.json();
+    const { name, email: rawEmail, password, firm, invite: inviteToken, accept } = await req.json();
+    if (!(accept === true || accept === "on" || accept === "true")) return fail("Please accept the Terms of Use and Privacy Policy");
     const email = String(rawEmail || "").trim().toLowerCase();
     if (!name?.trim() || !email || !password) return fail("Name, email and password are required");
     if (password.length < 8) return fail("Password must be at least 8 characters");
@@ -38,8 +39,8 @@ export async function POST(req) {
         role = "partner";
       }
       const [u] = await tx.query(
-        `INSERT INTO users (name, email, password_hash, firm, firm_id, role)
-         VALUES ($1, $2, $3, $4, $5, $6) RETURNING id, name, email, role`,
+        `INSERT INTO users (name, email, password_hash, firm, firm_id, role, terms_accepted_at)
+         VALUES ($1, $2, $3, $4, $5, $6, now()) RETURNING id, name, email, role`,
         [name.trim(), email, hash, firmName, firmId, role]
       );
       if (!invite) await tx.query("UPDATE firms SET owner_id = $1 WHERE id = $2", [u.id, firmId]);

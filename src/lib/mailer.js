@@ -4,7 +4,9 @@ import nodemailer from "nodemailer";
 
 let transport;
 
-export const mailConfigured = () => Boolean(process.env.SMTP_URL);
+// Either a full SMTP_URL, or a Gmail address + app password (simplest for small volumes)
+const gmail = () => process.env.GMAIL_USER && process.env.GMAIL_APP_PASSWORD;
+export const mailConfigured = () => Boolean(process.env.SMTP_URL || gmail());
 /** True when running on a host (e.g. Vercel) rather than someone's own computer. */
 export const isHosted = () => Boolean(process.env.VERCEL || process.env.HOSTED);
 
@@ -25,8 +27,11 @@ export async function sendMail({ to, subject, text }) {
     );
     return { delivered: false };
   }
-  transport ??= nodemailer.createTransport(process.env.SMTP_URL);
-  await transport.sendMail({ from: process.env.MAIL_FROM || "StockLens <no-reply@stocklens.app>", to, subject, text });
+  transport ??= process.env.SMTP_URL
+    ? nodemailer.createTransport(process.env.SMTP_URL)
+    : nodemailer.createTransport({ service: "gmail", auth: { user: process.env.GMAIL_USER, pass: process.env.GMAIL_APP_PASSWORD.replace(/\s+/g, "") } });
+  const from = process.env.MAIL_FROM || (process.env.GMAIL_USER ? `StockLens <${process.env.GMAIL_USER}>` : "StockLens <no-reply@stocklens.app>");
+  await transport.sendMail({ from, to, subject, text });
   return { delivered: true };
 }
 

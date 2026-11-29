@@ -8,11 +8,14 @@
     "start": "next start",
     "test": "node --test src/lib/*.test.js",
     "db:init": "node scripts/init-db.js",
-    "seed": "node scripts/seed.js"
+    "seed": "node scripts/seed.js",
+    "backup": "node scripts/backup.js",
+    "restore": "node scripts/restore.js"
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.6.1",
     "@fontsource/instrument-serif": "^5.3.0",
+    "@vercel/blob": "^2.9.0",
     "bcryptjs": "^3.0.3",
     "exceljs": "^4.4.0",
     "geist": "^1.9.2",

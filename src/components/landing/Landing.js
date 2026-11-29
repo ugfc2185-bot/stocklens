@@ -320,7 +320,11 @@ export default function Landing() {
 
         <footer className="lp-foot">
           <span className="row" style={{ gap: 8 }}><img src="/icon.svg" alt="" width="20" height="20" style={{ borderRadius: 6 }} /> StockLens</span>
-          <span>Stock audits for CA firms · Built in India</span>
+          <span className="row" style={{ gap: 16 }}>
+            <Link href="/terms">Terms</Link>
+            <Link href="/privacy">Privacy</Link>
+            <span>© {new Date().getFullYear()} Ledgerline Labs · Built in India</span>
+          </span>
         </footer>
       </main>
     </div>

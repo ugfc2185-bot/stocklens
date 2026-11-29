@@ -75,7 +75,15 @@ src/components/                Workspace, ItemTable, Photos, DPBreakdown, AuditF
 ```
 
 ## Email
-Set `SMTP_URL` (and `MAIL_FROM`, `APP_URL`) to send real emails. Without it, verification / reset / invite emails are printed in the server window, which is handy for local use.
+Set `GMAIL_USER` + `GMAIL_APP_PASSWORD` (or `SMTP_URL`) to send real emails. Without them, verification / reset / invite emails are printed in the server window locally. Partners can always create a one-time **reset link** for a teammate from the Team page, so nobody is locked out even without email.
+
+## Backups
+- **Daily:** Vercel Cron calls `/api/cron/backup` (see `vercel.json`), which writes a private, gzipped snapshot of every table to Vercel Blob and keeps the newest 14.
+- **On demand:** partners can download all of their firm's data as JSON from the Team page; `npm run backup` writes a full snapshot locally.
+- **Restore:** `DATABASE_URL=... npm run restore -- backup.json.gz` into an empty database.
+
+## Legal
+Terms of Use (`/terms`) and Privacy Policy (`/privacy`) are in `src/app/`; business details live in `src/lib/site.js`. Sign-up requires accepting both. Have them reviewed by a lawyer before a paid launch.
 
 ## Roadmap
 - Offline mode for godowns with no network (service worker + local queue)
