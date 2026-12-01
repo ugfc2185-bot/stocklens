@@ -2,7 +2,7 @@
 
 A web app (works on phone as an installable PWA) for chartered accountants doing **bank-appointed stock audits** in India. Record stock on-site, capture geotagged photos, and get the **drawing power (DP)** calculation, red flags and a bank-format report automatically.
 
-> Built by a practising audit professional to replace the paper + Excel workflow used in stock audits today.
+> Built to replace the paper + Excel workflow that CA firms still use for stock audits today.
 
 ## The problem
 Stock audits for cash-credit borrowers are still done on paper and Excel. The auditor counts stock in the godown, re-types it into a spreadsheet, works out drawing power by hand, attaches photos separately and formats a report for the bank. It's slow and error-prone, and there's no proof of when or where the photos were taken.
